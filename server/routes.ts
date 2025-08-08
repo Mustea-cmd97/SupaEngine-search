@@ -5,6 +5,7 @@ import { searchService } from "./services/search";
 import { crawlerService } from "./services/crawler";
 import { quantumService } from "./services/quantum";
 import { aiModelsService } from "./services/ai-models";
+import { aiEnhancementService } from "./services/ai-enhancement";
 import { z } from "zod";
 import { insertSearchSchema, type SearchRequest } from "@shared/schema";
 
@@ -200,6 +201,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Recent searches error:", error);
       res.status(500).json({ error: "Failed to get recent searches" });
+    }
+  });
+
+  // AI Enhancement endpoints
+  app.post("/api/ai/enhance-query", async (req, res) => {
+    try {
+      const { query, context } = req.body;
+      
+      if (!query || typeof query !== 'string') {
+        return res.status(400).json({ error: "Query is required" });
+      }
+
+      const enhancement = await aiEnhancementService.enhanceSearchQuery(query, context);
+      res.json(enhancement);
+    } catch (error) {
+      console.error("Query enhancement error:", error);
+      res.status(500).json({ error: "Failed to enhance query" });
+    }
+  });
+
+  app.get("/api/ai/suggestions", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      
+      if (!query) {
+        return res.status(400).json({ error: "Query parameter 'q' is required" });
+      }
+
+      const suggestions = await aiEnhancementService.generateSearchSuggestions(query);
+      res.json({ suggestions });
+    } catch (error) {
+      console.error("Suggestions error:", error);
+      // Fallback to basic suggestions
+      const fallbackSuggestions = aiEnhancementService.getFallbackSuggestions(req.query.q as string || "");
+      res.json({ suggestions: fallbackSuggestions });
+    }
+  });
+
+  app.get("/api/ai/explain-quantum", async (req, res) => {
+    try {
+      const concept = req.query.concept as string;
+      
+      if (!concept) {
+        return res.status(400).json({ error: "Concept parameter is required" });
+      }
+
+      const explanation = await aiEnhancementService.explainQuantumConcept(concept);
+      res.json({ explanation });
+    } catch (error) {
+      console.error("Quantum explanation error:", error);
+      res.status(500).json({ error: "Failed to explain quantum concept" });
     }
   });
 

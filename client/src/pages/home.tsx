@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import SearchInterface from '@/components/SearchInterface';
+import ProfessionalSearchInterface from '@/components/ProfessionalSearchInterface';
 import SearchResults from '@/components/SearchResults';
 import StatusSidebar from '@/components/StatusSidebar';
 import { useSearch } from '@/hooks/use-search';
+import { useTheme } from '@/components/ThemeProvider';
 
 export default function Home() {
   const [hasSearched, setHasSearched] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const { 
     isSearching, 
     textSearchResults, 
@@ -27,135 +27,163 @@ export default function Home() {
   const currentError = textSearchError || voiceSearchError || imageSearchError;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-      <Header />
-      
-      <main className="min-h-screen">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
-          {/* Hero Section */}
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-6xl font-bold mb-6">
-              <span className="bg-gradient-to-r from-blue-600 via-violet-600 to-emerald-600 bg-clip-text text-transparent">
-                Quantum-Powered
-              </span>
-              <br />
-              <span className="text-gray-900 dark:text-white">Search Engine</span>
-            </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
-              Experience next-generation search with AI, quantum simulation, and multi-modal capabilities. 
-              Built entirely with open-source tools.
-            </p>
-            
-            {/* Performance Stats */}
-            <div className="flex justify-center space-x-8 mb-12">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">~800ms</div>
-                <div className="text-sm text-gray-500">Response Time</div>
+    <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors duration-300">
+      {/* Google-style Header */}
+      <header className="flex items-center justify-between p-4">
+        <div className="flex items-center space-x-6">
+          <a href="#" className="text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+            About
+          </a>
+          <a href="#" className="text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+            Store
+          </a>
+        </div>
+        
+        <div className="flex items-center space-x-4">
+          <a href="#" className="text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+            Gmail
+          </a>
+          <a href="#" className="text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+            Images
+          </a>
+          <button
+            onClick={toggleTheme}
+            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          >
+            {theme === 'light' ? (
+              <i className="fas fa-moon text-gray-600"></i>
+            ) : (
+              <i className="fas fa-sun text-yellow-400"></i>
+            )}
+          </button>
+          <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded text-sm font-medium transition-colors">
+            Sign in
+          </button>
+        </div>
+      </header>
+
+      <main>
+        {!hasSearched ? (
+          /* Homepage Layout - Google Style */
+          <div className="flex flex-col items-center justify-center min-h-[80vh] px-4">
+            {/* Logo */}
+            <div className="mb-8 text-center">
+              <div className="flex items-center justify-center space-x-2 mb-2">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 via-violet-600 to-emerald-500 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-atom text-white text-xl"></i>
+                </div>
+                <h1 className="text-6xl font-light text-gray-900 dark:text-white">
+                  Supa<span className="bg-gradient-to-r from-blue-600 via-violet-600 to-emerald-600 bg-clip-text text-transparent font-normal">Engine</span>
+                </h1>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-emerald-600">85%</div>
-                <div className="text-sm text-gray-500">Accuracy</div>
+              <p className="text-sm text-gray-600 dark:text-gray-400">Quantum-powered search with AI enhancement</p>
+            </div>
+
+            {/* Search Interface */}
+            <div className="w-full max-w-2xl">
+              <ProfessionalSearchInterface onSearchPerformed={handleSearchPerformed} />
+            </div>
+
+            {/* Quick Stats */}
+            <div className="mt-8 flex items-center space-x-8 text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex items-center space-x-1">
+                <i className="fas fa-bolt text-blue-500"></i>
+                <span>~800ms response</span>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-violet-600">10K+</div>
-                <div className="text-sm text-gray-500">Indexed Docs</div>
+              <div className="flex items-center space-x-1">
+                <i className="fas fa-brain text-violet-500"></i>
+                <span>AI-enhanced</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                <i className="fas fa-atom text-emerald-500"></i>
+                <span>Quantum simulation</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                <i className="fas fa-database text-gray-500"></i>
+                <span>10K+ documents</span>
+              </div>
+            </div>
+
+            {/* Language Options */}
+            <div className="mt-8 text-center">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">SupaEngine offered in:</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {['English', 'Español', 'Français', 'Deutsch', '日本語', '中文', 'Русский'].map((lang) => (
+                  <a key={lang} href="#" className="text-sm text-blue-600 dark:text-blue-400 hover:underline">
+                    {lang}
+                  </a>
+                ))}
               </div>
             </div>
           </div>
-
-          {/* Multi-Modal Search Interface */}
-          <SearchInterface onSearchPerformed={handleSearchPerformed} />
-        </div>
-
-        {/* Search Results Section */}
-        {hasSearched && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-4 gap-8">
-              {/* Main Results */}
-              <div className="lg:col-span-3">
-                <SearchResults 
-                  results={currentResults}
-                  isLoading={isSearching}
-                  error={currentError}
-                />
+        ) : (
+          /* Search Results Layout - Google Style */
+          <div>
+            {/* Compact Header with Search */}
+            <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 sticky top-0 z-50">
+              <div className="flex items-center px-6 py-4">
+                <div className="flex items-center space-x-2 mr-8">
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 via-violet-600 to-emerald-500 rounded-lg flex items-center justify-center">
+                    <i className="fas fa-atom text-white text-sm"></i>
+                  </div>
+                  <h1 className="text-2xl font-light text-gray-900 dark:text-white">
+                    Supa<span className="bg-gradient-to-r from-blue-600 via-violet-600 to-emerald-600 bg-clip-text text-transparent font-normal">Engine</span>
+                  </h1>
+                </div>
+                
+                <div className="flex-1 max-w-2xl">
+                  <ProfessionalSearchInterface 
+                    onSearchPerformed={handleSearchPerformed}
+                    compact={true}
+                  />
+                </div>
               </div>
+            </div>
 
-              {/* Sidebar */}
-              <div className="lg:col-span-1">
-                <StatusSidebar />
+            {/* Results Layout */}
+            <div className="max-w-7xl mx-auto px-6 py-6">
+              <div className="grid lg:grid-cols-4 gap-8">
+                {/* Main Results */}
+                <div className="lg:col-span-3">
+                  <SearchResults 
+                    results={currentResults}
+                    isLoading={isSearching}
+                    error={currentError}
+                  />
+                </div>
+
+                {/* Sidebar */}
+                <div className="lg:col-span-1">
+                  <StatusSidebar />
+                </div>
               </div>
             </div>
           </div>
         )}
-
-        {/* Technology Stack Section */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 mt-16">
-          <div className="text-center mb-12">
-            <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Open-Source Technology Stack</h3>
-            <p className="text-lg text-gray-600 dark:text-gray-300">Built entirely with free and open-source tools</p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Search Stack */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mb-4">
-                <i className="fas fa-search text-blue-600"></i>
-              </div>
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Search Engine</h4>
-              <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                <li>• Meilisearch (Rust)</li>
-                <li>• Annoy (Spotify)</li>
-                <li>• Whoosh (Python)</li>
-                <li>• Sentence-BERT</li>
-              </ul>
-            </div>
-            
-            {/* AI Models */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <div className="w-12 h-12 bg-violet-100 dark:bg-violet-900/30 rounded-lg flex items-center justify-center mb-4">
-                <i className="fas fa-brain text-violet-600"></i>
-              </div>
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-2">AI Models</h4>
-              <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                <li>• TinyBERT</li>
-                <li>• MiniLM-L6</li>
-                <li>• OpenCLIP</li>
-                <li>• Whisper Tiny</li>
-              </ul>
-            </div>
-            
-            {/* Quantum */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center mb-4">
-                <i className="fas fa-atom text-emerald-600"></i>
-              </div>
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Quantum Sim</h4>
-              <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                <li>• Qiskit Aer</li>
-                <li>• PennyLane</li>
-                <li>• Quantum Gates</li>
-                <li>• Superposition</li>
-              </ul>
-            </div>
-            
-            {/* Infrastructure */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center mb-4">
-                <i className="fas fa-server text-gray-600"></i>
-              </div>
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Infrastructure</h4>
-              <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                <li>• FastAPI</li>
-                <li>• SQLite</li>
-                <li>• Scrapy</li>
-                <li>• Vercel/HF Spaces</li>
-              </ul>
-            </div>
-          </div>
-        </div>
       </main>
 
-      <Footer />
+      {/* Footer - Only show on homepage */}
+      {!hasSearched && (
+        <footer className="bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+          <div className="max-w-7xl mx-auto px-6 py-4">
+            <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+              <div className="flex items-center space-x-6 text-sm text-gray-600 dark:text-gray-400">
+                <span>Carbon neutral since 2007</span>
+                <span>•</span>
+                <span>100% open source</span>
+                <span>•</span>
+                <span>Privacy first</span>
+              </div>
+              
+              <div className="flex items-center space-x-6 text-sm text-gray-600 dark:text-gray-400">
+                <a href="#" className="hover:text-gray-900 dark:hover:text-white">Privacy</a>
+                <a href="#" className="hover:text-gray-900 dark:hover:text-white">Terms</a>
+                <a href="#" className="hover:text-gray-900 dark:hover:text-white">Settings</a>
+              </div>
+            </div>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
