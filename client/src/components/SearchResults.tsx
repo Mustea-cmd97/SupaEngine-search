@@ -64,91 +64,108 @@ export default function SearchResults({ results, isLoading, error }: SearchResul
 
   return (
     <div>
-      {/* Results Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Search Results</h3>
-          <p className="text-sm text-gray-500">
-            About {results.totalCount.toLocaleString()} results ({(results.responseTime / 1000).toFixed(2)} seconds)
-          </p>
-        </div>
-        <div className="flex items-center space-x-2">
-          <i className="fas fa-atom text-blue-500 animate-spin"></i>
-          <span className="text-sm text-blue-600">Quantum Enhanced</span>
-        </div>
+      {/* Results Stats - Google Style */}
+      <div className="mb-6">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          About {results.totalCount.toLocaleString()} results ({(results.responseTime / 1000).toFixed(2)} seconds)
+        </p>
       </div>
 
       {/* Search Results */}
-      <div className="space-y-4">
-        {results.results.map((result) => (
-          <div 
-            key={result.id}
-            className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-shadow"
-          >
-            <div className="flex justify-between items-start mb-3">
-              <div className="flex items-center space-x-2">
-                {/* Website favicon placeholder */}
-                <div className={`w-5 h-5 rounded-sm flex items-center justify-center ${
-                  result.domain.includes('youtube') ? 'bg-red-500' :
-                  result.domain.includes('wikipedia') ? 'bg-blue-500' :
-                  'bg-gray-500'
-                }`}>
-                  <i className={`text-white text-xs ${
-                    result.domain.includes('youtube') ? 'fas fa-play' :
-                    result.domain.includes('wikipedia') ? 'fas fa-globe' :
-                    'fas fa-file'
-                  }`}></i>
-                </div>
-                <span className="text-sm text-emerald-600">{result.domain}</span>
-                <span className="text-xs text-gray-400">• Crawled {new Date(result.crawlDate).toLocaleDateString()}</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
-                <span className="text-xs text-gray-500">{Math.round(result.relevanceScore * 100)}% match</span>
-              </div>
+      <div className="space-y-6">
+        {results.results.map((result, index) => (
+          <div key={result.id || index} className="max-w-2xl">
+            {/* URL breadcrumb */}
+            <div className="flex items-center text-sm text-green-700 dark:text-green-400 mb-1">
+              <span className="truncate">{result.domain || 'example.com'}</span>
+              <span className="mx-1">›</span>
+              <span className="truncate">{result.path || result.title?.toLowerCase().replace(/\s+/g, '-')}</span>
             </div>
-            
-            <h4 className="text-lg font-semibold text-blue-600 hover:text-blue-700 cursor-pointer mb-2">
-              <a href={result.url} target="_blank" rel="noopener noreferrer">
-                {result.title}
+
+            {/* Title */}
+            <h3 className="mb-1">
+              <a 
+                href={result.url || '#'} 
+                className="text-lg text-blue-700 dark:text-blue-400 hover:underline visited:text-purple-700 dark:visited:text-purple-400"
+                target="_blank" 
+                rel="noopener noreferrer"
+              >
+                {result.title || 'Untitled Page'}
               </a>
-            </h4>
-            
-            <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-3">
-              {result.description}
+            </h3>
+
+            {/* Snippet/Description */}
+            <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              {result.description || result.content?.substring(0, 160) + '...' || 'No description available for this page.'}
             </p>
-            
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4 text-xs text-gray-500">
-                {result.isAiReranked && (
-                  <span className="flex items-center space-x-1">
-                    <i className="fas fa-brain"></i>
-                    <span>AI Re-ranked</span>
-                  </span>
-                )}
-                <span className="flex items-center space-x-1">
-                  <i className="fas fa-language"></i>
-                  <span>{result.language.toUpperCase()}</span>
+
+            {/* Additional metadata */}
+            <div className="flex items-center space-x-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
+              {result.lastModified && (
+                <span>{new Date(result.lastModified).toLocaleDateString()}</span>
+              )}
+              {result.fileType && (
+                <span className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded uppercase">
+                  {result.fileType}
                 </span>
-                <span className="flex items-center space-x-1">
-                  <i className="fas fa-clock"></i>
-                  <span>{result.readTime} min read</span>
-                </span>
-              </div>
-              <button className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors">
-                <i className="fas fa-bookmark mr-1"></i>Save
-              </button>
+              )}
+              {result.score && (
+                <span>Relevance: {Math.round(result.score * 100)}%</span>
+              )}
+              {result.isAiReranked && (
+                <span className="text-violet-600 dark:text-violet-400">AI Enhanced</span>
+              )}
             </div>
+
+            {/* Additional links (sitelinks) */}
+            {result.sitelinks && result.sitelinks.length > 0 && (
+              <div className="mt-3 ml-4">
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  {result.sitelinks.slice(0, 4).map((link, idx) => (
+                    <a 
+                      key={idx}
+                      href={link.url || '#'}
+                      className="text-blue-700 dark:text-blue-400 hover:underline truncate"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {link.title}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ))}
       </div>
 
-      {/* Load More */}
-      {results.hasMore && (
-        <div className="text-center mt-8">
-          <button className="px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-            Load More Results
-          </button>
+      {/* Pagination */}
+      {results.totalCount > results.results.length && (
+        <div className="mt-12 flex justify-center">
+          <div className="flex items-center space-x-1">
+            <button className="px-3 py-2 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded">
+              Previous
+            </button>
+            
+            <div className="flex items-center space-x-1">
+              {[1, 2, 3, 4, 5].map((page) => (
+                <button 
+                  key={page}
+                  className={`w-10 h-10 text-sm rounded ${
+                    page === 1 
+                      ? 'bg-blue-600 text-white' 
+                      : 'text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+            </div>
+            
+            <button className="px-3 py-2 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded">
+              Next
+            </button>
+          </div>
         </div>
       )}
     </div>
