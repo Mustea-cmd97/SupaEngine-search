@@ -3,6 +3,7 @@ import { promisify } from 'util';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import { openRouterClient } from './openrouter-client.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -60,37 +61,101 @@ export class AIEnhancementService {
     original_query: string;
   }> {
     try {
-      const result = await this.callPythonService('enhance_query', query);
-      return result;
-    } catch (error) {
-      console.error('AI query enhancement error:', error);
+      // Try OpenRouter first for better performance
+      const result = await openRouterClient.enhanceSearchQuery(query, context);
       return {
-        enhanced_query: query,
-        suggestions: [],
-        filters: {},
-        intent: 'general',
+        enhanced_query: result.enhanced_query,
+        suggestions: result.suggestions,
+        filters: result.filters,
+        intent: result.intent,
         original_query: query,
       };
+    } catch (error) {
+      console.error('OpenRouter enhancement failed, trying PydanticAI fallback:', error);
+      
+      // Fallback to PydanticAI service
+      try {
+        const result = await this.callPythonService('enhance_query', query);
+        return result;
+      } catch (fallbackError) {
+        console.error('PydanticAI fallback failed:', fallbackError);
+        return {
+          enhanced_query: query,
+          suggestions: this.getFallbackSuggestions(query),
+          filters: {},
+          intent: 'general',
+          original_query: query,
+        };
+      }
     }
   }
 
   async generateSearchSuggestions(partialQuery: string): Promise<string[]> {
     try {
+      // Try OpenRouter first for faster suggestions
+      const suggestions = await openRouterClient.generateQuickSuggestions(partialQuery);
+      if (suggestions.length > 0) {
+        return suggestions;
+      }
+      
+      // Fallback to PydanticAI
       const result = await this.callPythonService('suggestions', partialQuery);
       return Array.isArray(result) ? result : result.suggestions || [];
     } catch (error) {
       console.error('AI suggestions error:', error);
-      return [];
+      return this.getFallbackSuggestions(partialQuery);
     }
   }
 
   async explainQuantumConcept(concept: string): Promise<string> {
     try {
-      const result = await this.callPythonService('explain_quantum', concept);
-      return result.result || result.explanation || 'Quantum computing concept explanation not available.';
+      // Use OpenRouter for better quantum explanations
+      const result = await openRouterClient.explainQuantumConcept(concept);
+      return result.explanation;
     } catch (error) {
-      console.error('Quantum explanation error:', error);
-      return `Quantum ${concept} is an advanced computational principle that enables faster and more efficient processing in search algorithms.`;
+      console.error('OpenRouter quantum explanation failed, trying PydanticAI:', error);
+      
+      // Fallback to PydanticAI
+      try {
+        const result = await this.callPythonService('explain_quantum', concept);
+        return result.result || result.explanation || `Quantum ${concept} is an advanced computational principle.`;
+      } catch (fallbackError) {
+        console.error('PydanticAI quantum explanation failed:', fallbackError);
+        return `Quantum ${concept} is an advanced computational principle that enables faster and more efficient processing in search algorithms.`;
+      }
+    }
+  }
+
+  // New method for image analysis
+  async analyzeImage(imageData: string, query?: string): Promise<{
+    description: string;
+    searchTerms: string[];
+    confidence: number;
+  }> {
+    try {
+      const result = await openRouterClient.analyzeImage(imageData, query);
+      return {
+        description: result.description,
+        searchTerms: result.searchable_terms,
+        confidence: result.confidence
+      };
+    } catch (error) {
+      console.error('Image analysis error:', error);
+      return {
+        description: 'Unable to analyze image',
+        searchTerms: [],
+        confidence: 0.0
+      };
+    }
+  }
+
+  // New method for chat assistance
+  async chatAssistant(message: string, context?: any): Promise<string> {
+    try {
+      return await openRouterClient.chatAssistant(message, context);
+    } catch (error) {
+      console.error('Chat assistant error:', error);
+      return 'I apologize, but I cannot provide a response at the moment. Please try again later.';
     }
   }
 

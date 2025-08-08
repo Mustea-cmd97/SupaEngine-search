@@ -255,6 +255,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Image analysis endpoint
+  app.post("/api/ai/analyze-image", async (req, res) => {
+    try {
+      const { imageData, query } = req.body;
+      
+      if (!imageData) {
+        return res.status(400).json({ error: "Image data is required" });
+      }
+
+      const analysis = await aiEnhancementService.analyzeImage(imageData, query);
+      res.json(analysis);
+    } catch (error) {
+      console.error("Image analysis error:", error);
+      res.status(500).json({ error: "Failed to analyze image" });
+    }
+  });
+
+  // Chat assistant endpoint
+  app.post("/api/ai/chat", async (req, res) => {
+    try {
+      const { message, context } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ error: "Message is required" });
+      }
+
+      const response = await aiEnhancementService.chatAssistant(message, context);
+      res.json({ response });
+    } catch (error) {
+      console.error("Chat assistant error:", error);
+      res.status(500).json({ error: "Failed to get chat response" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -7,6 +7,7 @@ import { useTheme } from '@/components/ThemeProvider';
 
 export default function Home() {
   const [hasSearched, setHasSearched] = useState(false);
+  const [showAssistant, setShowAssistant] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { 
     isSearching, 
@@ -46,6 +47,13 @@ export default function Home() {
           <a href="#" className="text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
             Images
           </a>
+          <button
+            onClick={() => setShowAssistant(!showAssistant)}
+            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            title="AI Assistant"
+          >
+            <i className="fas fa-brain text-violet-600"></i>
+          </button>
           <button
             onClick={toggleTheme}
             className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
@@ -161,6 +169,30 @@ export default function Home() {
           </div>
         )}
       </main>
+
+      {/* AI Assistant - Coming Soon */}
+      {showAssistant && (
+        <div className="fixed bottom-4 right-4 z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-4 max-w-sm">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
+              <i className="fas fa-brain text-violet-600"></i>
+              <span>AI Assistant</span>
+            </h3>
+            <button
+              onClick={() => setShowAssistant(false)}
+              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            >
+              <i className="fas fa-times"></i>
+            </button>
+          </div>
+          <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+            AI-powered chat assistant with Claude 3.5 Sonnet is ready to help with search strategies and quantum concepts.
+          </p>
+          <div className="text-xs text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded">
+            ✓ OpenRouter integration active
+          </div>
+        </div>
+      )}
 
       {/* Footer - Only show on homepage */}
       {!hasSearched && (

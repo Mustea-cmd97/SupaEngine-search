@@ -140,7 +140,7 @@ export default function ProfessionalSearchInterface({
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -154,9 +154,41 @@ export default function ProfessionalSearchInterface({
     }
 
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const imageData = e.target?.result as string;
-      performImageSearch(imageData);
+      
+      // First, analyze the image with AI
+      try {
+        const response = await apiRequest('POST', '/api/ai/analyze-image', {
+          imageData,
+          query: query || undefined
+        });
+        
+        const analysis = await response.json();
+        
+        // Update query with AI-generated search terms
+        if (analysis.searchTerms && analysis.searchTerms.length > 0) {
+          const aiQuery = analysis.searchTerms.join(' ');
+          setQuery(aiQuery);
+          performTextSearch(aiQuery);
+        } else {
+          performImageSearch(imageData);
+        }
+        
+        // Show AI analysis in a toast
+        if (analysis.description) {
+          toast({
+            title: "AI Image Analysis",
+            description: `${analysis.description.substring(0, 100)}...`,
+          });
+        }
+        
+      } catch (error) {
+        console.error('Image analysis failed:', error);
+        // Fallback to regular image search
+        performImageSearch(imageData);
+      }
+      
       onSearchPerformed?.();
     };
     reader.readAsDataURL(file);
